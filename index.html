@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Básica</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f5f5f3;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e0dfd8;
+      padding: 2rem;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: #1a1a18;
+      margin-bottom: 1.5rem;
+    }
+
+    .field-group { margin-bottom: 1.25rem; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #6b6b67;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      font-size: 18px;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #ccccc5;
+      background: #fff;
+      color: #1a1a18;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      border-color: #888880;
+      box-shadow: 0 0 0 3px rgba(120,120,100,0.12);
+    }
+
+    .result-box {
+      background: #f1efe8;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-height: 62px;
+    }
+
+    .result-label { font-size: 13px; color: #6b6b67; white-space: nowrap; }
+    .result-value { font-size: 28px; font-weight: 500; color: #1a1a18; }
+    .result-error { font-size: 14px; color: #a32d2d; }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .op-btn {
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 8px;
+      border: 1px solid #ccccc5;
+      background: #fff;
+      color: #1a1a18;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background 0.15s, transform 0.1s, border-color 0.15s;
+    }
+
+    .op-btn:hover { background: #f1efe8; }
+    .op-btn:active { transform: scale(0.97); }
+    .op-btn.active { border-color: #888880; background: #f1efe8; }
+    .op-symbol { font-size: 20px; line-height: 1; }
+    .op-name { font-size: 11px; color: #6b6b67; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Calculadora básica</h1>
+
+    <div class="field-group">
+      <label for="num1">Número 1</label>
+      <input type="number" id="num1" placeholder="0" oninput="calcular()" />
+    </div>
+
+    <div class="field-group">
+      <label for="num2">Número 2</label>
+      <input type="number" id="num2" placeholder="0" oninput="calcular()" />
+    </div>
+
+    <div class="result-box">
+      <span class="result-label">Resultado:</span>
+      <span class="result-value" id="result">—</span>
+      <span class="result-error" id="error"></span>
+    </div>
+
+    <div class="btn-grid">
+      <button class="op-btn active" id="btn-suma" onclick="setOp('suma')">
+        <span class="op-symbol">+</span>
+        <span class="op-name">Suma</span>
+      </button>
+      <button class="op-btn" id="btn-resta" onclick="setOp('resta')">
+        <span class="op-symbol">−</span>
+        <span class="op-name">Resta</span>
+      </button>
+      <button class="op-btn" id="btn-mult" onclick="setOp('mult')">
+        <span class="op-symbol">×</span>
+        <span class="op-name">Multiplicación</span>
+      </button>
+      <button class="op-btn" id="btn-div" onclick="setOp('div')">
+        <span class="op-symbol">÷</span>
+        <span class="op-name">División</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let opActual = 'suma';
+
+    function setOp(op) {
+      opActual = op;
+      ['suma', 'resta', 'mult', 'div'].forEach(function(o) {
+        document.getElementById('btn-' + o).classList.toggle('active', o === op);
+      });
+      calcular();
+    }
+
+    function calcular() {
+      var a = parseFloat(document.getElementById('num1').value);
+      var b = parseFloat(document.getElementById('num2').value);
+      var resEl = document.getElementById('result');
+      var errEl = document.getElementById('error');
+
+      errEl.textContent = '';
+      resEl.textContent = '';
+
+      if (isNaN(a) || isNaN(b)) { resEl.textContent = '—'; return; }
+
+      var resultado;
+      if (opActual === 'suma') resultado = a + b;
+      else if (opActual === 'resta') resultado = a - b;
+      else if (opActual === 'mult') resultado = a * b;
+      else if (opActual === 'div') {
+        if (b === 0) { errEl.textContent = 'No se puede dividir entre cero'; return; }
+        resultado = a / b;
+      }
+
+      resEl.textContent = Number.isInteger(resultado)
+        ? resultado.toString()
+        : parseFloat(resultado.toFixed(10)).toString();
+    }
+  </script>
+</body>
+</html>
